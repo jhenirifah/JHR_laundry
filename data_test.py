@@ -1,3 +1,4 @@
+# jhr-laundry/data_core.py
 from datetime import datetime
 
 daftar_kategori: dict[int, dict[str, str | bool]] = {
@@ -176,6 +177,7 @@ daftar_transaksi_detail: dict[int, dict[str, int | float]] = {}
 # --- FUNGSI PERHITUNGAN & PENYIMPANAN ---
 
 def ambil_persen_order(id_kategori_order: int) -> dict[str, float]:
+    """Mengambil komponen persentase yang berlaku pada kategori order tertentu."""
     hasil: dict[str, float] = {}
     for row in daftar_persentase_order.values():
         if row["id_kategori_order"] == id_kategori_order:
@@ -185,6 +187,7 @@ def ambil_persen_order(id_kategori_order: int) -> dict[str, float]:
 
 
 def hitung_harga_jual(id_layanan: int, id_kategori_order: int) -> int:
+    """Menghitung harga jual satuan berdasarkan harga dasar + markup channel order."""
     harga_dasar = int(daftar_layanan[id_layanan]["harga_dasar"])
     persen_aktif = ambil_persen_order(id_kategori_order)
     total_markup = (
@@ -197,6 +200,7 @@ def hitung_harga_jual(id_layanan: int, id_kategori_order: int) -> int:
 
 
 def hitung_ringkasan_tagihan(keranjang: list[dict], id_kategori_order: int) -> dict[str, int]:
+    """Menghitung subtotal, biaya layanan, pajak layanan, dan total bayar."""
     total_transaksi = sum(int(item["sub_total"]) for item in keranjang)
     persen_aktif = ambil_persen_order(id_kategori_order)
 
@@ -222,6 +226,7 @@ def simpan_transaksi(
     id_metode_pembayaran: int,
     uang: int,
 ) -> int:
+    """Menyimpan transaksi induk dan rinciannya mulai dari ID 1, lalu mengembalikan id_transaksi baru."""
     total_bayar = tagihan["total_bayar"]
     kembali = uang - total_bayar
     beban_persen = float(daftar_metode_pembayaran[id_metode_pembayaran]["beban_persen"])
